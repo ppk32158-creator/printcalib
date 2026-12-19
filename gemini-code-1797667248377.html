@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Print Tolerance & Compensation Calculator | PrintCalib</title>
+  <meta name="description" content="Free interactive 3D printing X-Y hole compensation, contour compensation, elephant foot, and filament shrinkage calculator for Creality Print, Bambu Studio, and OrcaSlicer." />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900" data-i18n="brand">PrintCalib — 3D Tolerance Lab</h1>
+        <p class="text-xs text-slate-500" data-i18n="tagline">Free engineering-grade calibration for FDM & Resin printers</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-en" onclick="setLang('en')" class="px-3 py-1 text-sm font-medium rounded-md bg-blue-600 text-white">EN</button>
+        <button id="btn-zh" onclick="setLang('zh')" class="px-3 py-1 text-sm font-medium rounded-md bg-slate-200 text-slate-700">繁中</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Intro -->
+    <section class="bg-blue-50 border border-blue-200 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-blue-900 mb-1" data-i18n="intro_title">Stop guessing slicer settings. Calculate exact compensation values.</h2>
+      <p class="text-sm text-blue-800" data-i18n="intro_desc">Measure your printed part with a digital caliper, enter the CAD vs. actual dimensions below, and get copy-paste values for Creality Print, Bambu Studio, or OrcaSlicer.</p>
+    </section>
+
+    <!-- Calculator Card -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="label_slicer">Slicer Software</label>
+          <select id="slicer" class="w-full rounded-lg border-slate-300 border p-2.5 text-sm bg-white">
+            <option value="Creality Print">Creality Print</option>
+            <option value="Bambu Studio">Bambu Studio</option>
+            <option value="OrcaSlicer">OrcaSlicer</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1" data-i18n="label_material">Material</label>
+          <select id="material" class="w-full rounded-lg border-slate-300 border p-2.5 text-sm bg-white">
+            <option value="PLA">PLA / PLA+</option>
+            <option value="PETG">PETG</option>
+            <option value="ABS">ABS / ASA</option>
+            <option value="Resin">UV Resin (SLA/MSLA)</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="border-slate-100" />
+
+      <!-- Hole & Outer Diameter -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <h3 class="font-semibold text-slate-900 text-sm" data-i18n="hole_section">1. Inner Hole (mm)</h3>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1" data-i18n="cad_hole">CAD Designed Hole Diameter</label>
+            <input id="cadHole" type="number" step="0.01" value="3.00" class="w-full rounded-md border border-slate-300 p-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1" data-i18n="act_hole">Actual Printed Hole Diameter</label>
+            <input id="actHole" type="number" step="0.01" value="2.80" class="w-full rounded-md border border-slate-300 p-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <h3 class="font-semibold text-slate-900 text-sm" data-i18n="outer_section">2. Outer Contour / Cylinder (mm)</h3>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1" data-i18n="cad_outer">CAD Designed Outer Diameter</label>
+            <input id="cadOuter" type="number" step="0.01" value="6.00" class="w-full rounded-md border border-slate-300 p-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1" data-i18n="act_outer">Actual Printed Outer Diameter</label>
+            <input id="actOuter" type="number" step="0.01" value="5.91" class="w-full rounded-md border border-slate-300 p-2 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Elephant Foot -->
+      <div class="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+        <h3 class="font-semibold text-slate-900 text-sm" data-i18n="ef_section">3. First-Layer Elephant's Foot (Optional)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1" data-i18n="cad_ef">Bottom Edge CAD Hole/Width (mm)</label>
+            <input id="cadEF" type="number" step="0.01" value="6.00" class="w-full rounded-md border border-slate-300 p-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1" data-i18n="act_ef">Measured Bottom Layer 1-3 Width (mm)</label>
+            <input id="actEF" type="number" step="0.01" value="6.30" class="w-full rounded-md border border-slate-300 p-2 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <button onclick="calculate()" class="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition" data-i18n="btn_calc">
+        Calculate Compensation Settings
+      </button>
+
+      <!-- Results -->
+      <div id="results" class="hidden pt-4 border-t border-slate-200 space-y-4">
+        <h3 class="font-bold text-slate-900" data-i18n="res_title">Recommended Slicer Parameters</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200">
+            <p class="text-xs font-medium text-emerald-700" data-i18n="res_hole">X-Y Hole Compensation</p>
+            <p id="outHole" class="text-2xl font-bold text-emerald-900 mt-1">0.10 mm</p>
+            <p class="text-xs text-emerald-600 mt-1" data-i18n="res_hole_tip">Enter in Quality → Precision</p>
+          </div>
+          <div class="p-4 rounded-lg bg-indigo-50 border border-indigo-200">
+            <p class="text-xs font-medium text-indigo-700" data-i18n="res_outer">X-Y Contour Compensation</p>
+            <p id="outOuter" class="text-2xl font-bold text-indigo-900 mt-1">0.045 mm</p>
+            <p class="text-xs text-indigo-600 mt-1" data-i18n="res_outer_tip">Enter in Quality → Precision</p>
+          </div>
+          <div class="p-4 rounded-lg bg-amber-50 border border-amber-200">
+            <p class="text-xs font-medium text-amber-700" data-i18n="res_ef">Elephant Foot Compensation</p>
+            <p id="outEF" class="text-2xl font-bold text-amber-900 mt-1">0.15 mm</p>
+            <p class="text-xs text-amber-600 mt-1" data-i18n="res_ef_tip">Apply to bottom 1–3 layers</p>
+          </div>
+        </div>
+        <div id="materialTip" class="text-xs text-slate-600 bg-slate-100 p-3 rounded-lg"></div>
+      </div>
+    </section>
+
+    <!-- Affiliate / Monetization Slot -->
+    <section class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="font-semibold text-slate-900 mb-2" data-i18n="aff_title">Recommended Calibration Tools (Affiliate Links)</h3>
+      <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+        <li><a href="#YOUR_AFFILIATE_LINK_1" class="text-blue-600 hover:underline font-medium">Digital Caliper (0.01 mm precision)</a> — <span data-i18n="aff_1">Essential for accurate X-Y shrinkage testing</span></li>
+        <li><a href="#YOUR_AFFILIATE_LINK_2" class="text-blue-600 hover:underline font-medium">Low-Shrinkage ABS/ASA Filament</a> — <span data-i18n="aff_2">Reduces warping and layer delamination on enclosed printers</span></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    © 2026 PrintCalib. Built for makers & engineers.
+  </footer>
+
+  <script>
+    const i18n = {
+      en: {
+        brand: "PrintCalib — 3D Tolerance Lab",
+        tagline: "Free engineering-grade calibration for FDM & Resin printers",
+        intro_title: "Stop guessing slicer settings. Calculate exact compensation values.",
+        intro_desc: "Measure your printed part with a digital caliper, enter the CAD vs. actual dimensions below, and get copy-paste values for Creality Print, Bambu Studio, or OrcaSlicer.",
+        label_slicer: "Slicer Software",
+        label_material: "Material",
+        hole_section: "1. Inner Hole (mm)",
+        cad_hole: "CAD Designed Hole Diameter",
+        act_hole: "Actual Printed Hole Diameter",
+        outer_section: "2. Outer Contour / Cylinder (mm)",
+        cad_outer: "CAD Designed Outer Diameter",
+        act_outer: "Actual Printed Outer Diameter",
+        ef_section: "3. First-Layer Elephant's Foot (Optional)",
+        cad_ef: "Bottom Edge CAD Hole/Width (mm)",
+        act_ef: "Measured Bottom Layer 1–3 Width (mm)",
+        btn_calc: "Calculate Compensation Settings",
+        res_title: "Recommended Slicer Parameters",
+        res_hole: "X-Y Hole Compensation",
+        res_hole_tip: "Enter in Quality → Precision",
+        res_outer: "X-Y Contour Compensation",
+        res_outer_tip: "Enter in Quality → Precision",
+        res_ef: "Elephant Foot Compensation",
+        res_ef_tip: "Apply to bottom 1–3 layers",
+        aff_title: "Recommended Calibration Tools (Affiliate Links)",
+        aff_1: "Essential for accurate X-Y shrinkage testing",
+        aff_2: "Reduces warping and layer delamination on enclosed printers"
+      },
+      zh: {
+        brand: "PrintCalib — 3D 列印公差實驗室",
+        tagline: "專為 FDM 與光固化玩家打造的免費尺寸補償計算器",
+        intro_title: "別再憑感覺瞎猜切片參數！一鍵算出精準補償值",
+        intro_desc: "用數位游標卡尺量測實際列印尺寸，輸入 CAD 設計值與實測值，立即獲得 Creality Print / Bambu Studio / OrcaSlicer 可直接套用的補償設定。",
+        label_slicer: "切片軟體",
+        label_material: "列印耗材",
+        hole_section: "1. 內孔徑量測 (mm)",
+        cad_hole: "CAD 設計孔徑",
+        act_hole: "實際列印孔徑",
+        outer_section: "2. 外輪廓 / 外徑量測 (mm)",
+        cad_outer: "CAD 設計外徑",
+        act_outer: "實際列印外徑",
+        ef_section: "3. 首層象腳擴張修正 (選填)",
+        cad_ef: "底部 CAD 設計寬度/孔徑 (mm)",
+        act_ef: "底部第 1–3 層實測寬度 (mm)",
+        btn_calc: "立即計算補償參數",
+        res_title: "建議切片軟體補償設定",
+        res_hole: "X-Y 孔徑補償 (Hole Comp.)",
+        res_hole_tip: "路徑：品質 (Quality) → 精度 (Precision)",
+        res_outer: "X-Y 輪廓補償 (Contour Comp.)",
+        res_outer_tip: "路徑：品質 (Quality) → 精度 (Precision)",
+        res_ef: "象腳補償 (Elephant Foot)",
+        res_ef_tip: "建議套用於底部 1–3 層並微調 Z-Offset",
+        aff_title: "實測推薦校正工具（聯盟行銷推廣）",
+        aff_1: "量測 0.01 mm 縮水與公差必備工具",
+        aff_2: "減少 ABS/ASA 翹邊與層間開裂"
+      }
+    };
+
+    let currentLang = 'en';
+    function setLang(lang) {
+      currentLang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      document.getElementById('btn-en').className = lang === 'en' ? 'px-3 py-1 text-sm font-medium rounded-md bg-blue-600 text-white' : 'px-3 py-1 text-sm font-medium rounded-md bg-slate-200 text-slate-700';
+      document.getElementById('btn-zh').className = lang === 'zh' ? 'px-3 py-1 text-sm font-medium rounded-md bg-blue-600 text-white' : 'px-3 py-1 text-sm font-medium rounded-md bg-slate-200 text-slate-700';
+      if (!document.getElementById('results').classList.contains('hidden')) calculate();
+    }
+
+    function calculate() {
+      const cadHole = parseFloat(document.getElementById('cadHole').value) || 0;
+      const actHole = parseFloat(document.getElementById('actHole').value) || 0;
+      const cadOuter = parseFloat(document.getElementById('cadOuter').value) || 0;
+      const actOuter = parseFloat(document.getElementById('actOuter').value) || 0;
+      const cadEF = parseFloat(document.getElementById('cadEF').value) || 0;
+      const actEF = parseFloat(document.getElementById('actEF').value) || 0;
+      const material = document.getElementById('material').value;
+      const slicer = document.getElementById('slicer').value;
+
+      // Radius-based compensation formulas
+      const holeComp = (cadHole - actHole) / 2;
+      const outerComp = (cadOuter - actOuter) / 2;
+      const efComp = Math.max(0, Math.abs(actEF - cadEF) / 2);
+
+      document.getElementById('outHole').textContent = (holeComp >= 0 ? '+' : '') + holeComp.toFixed(3) + ' mm';
+      document.getElementById('outOuter').textContent = (outerComp >= 0 ? '+' : '') + outerComp.toFixed(3) + ' mm';
+      document.getElementById('outEF').textContent = efComp.toFixed(3) + ' mm';
+
+      let tip = '';
+      if (currentLang === 'zh') {
+        tip = `💡 **${slicer} / ${material} 實戰提示**：孔徑與外輪廓補償為單邊半徑值。`;
+        if (material === 'ABS') tip += ' ABS 縮水率高（約 0.5%–0.8%），建議搭配降低首層熱床溫度 5°C 與關閉前 3 層風扇來改善象腳與層間開裂。';
+        else if (material === 'Resin') tip += ' 光固化樹脂建議先校正曝光時間（Exposure Time），再套用輪廓補償。';
+      } else {
+        tip = `💡 ${slicer} / ${material} Note: Hole and contour values are radial (per side). `;
+        if (material === 'ABS') tip += 'ABS has high thermal shrinkage (~0.5%–0.8%). Consider checking enclosure temp and lowering bed temp slightly after layer 1.';
+        else if (material === 'Resin') tip += 'For UV Resin, calibrate exposure time before applying XY compensation.';
+      }
+      document.getElementById('materialTip').textContent = tip;
+      document.getElementById('results').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
